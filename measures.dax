@@ -1,0 +1,13 @@
+Demandes = COUNTROWS(fact_demandes)
+
+Approuvees = SUM(fact_demandes[approuve])
+
+Taux d'approbation = DIVIDE([Approuvees], [Demandes])
+
+Montant moyen = AVERAGE(fact_demandes[loan_amount])
+
+Revenu median (k$) = MEDIAN(fact_demandes[income])
+
+Taux global = CALCULATE([Taux d'approbation], REMOVEFILTERS(dim_race), REMOVEFILTERS(dim_sexe), REMOVEFILTERS(dim_ethnicite), REMOVEFILTERS(dim_age))
+
+Ecart au taux global = [Taux d'approbation] - [Taux global]
