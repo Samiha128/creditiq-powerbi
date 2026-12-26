@@ -1,0 +1,40 @@
+table dim_objet
+	lineageTag: 8586bcde-16d4-5403-957b-ba486c6ebfce
+
+	column dim_objet_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 13e68b7e-8935-5ab0-9d93-184772542585
+		summarizeBy: none
+		sourceColumn: dim_objet_id
+
+		annotation SummarizationSetBy = User
+
+	column loan_purpose
+		dataType: int64
+		formatString: 0
+		lineageTag: 4bf91a1e-a16a-5b2d-8ad0-c6b19bcf8646
+		summarizeBy: none
+		sourceColumn: loan_purpose
+
+		annotation SummarizationSetBy = User
+
+	column 'Objet' = SWITCH(dim_objet[loan_purpose], 1, "Achat", 2, "Travaux", 31, "Refinancement", 32, "Refin. avec retrait", 4, "Autre", "Non applicable")
+		dataType: string
+		lineageTag: 76ca9b3a-c707-5604-be1c-de7bf94e610c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition dim_objet = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierData & "dim_objet.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"dim_objet_id", Int64.Type}, {"loan_purpose", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

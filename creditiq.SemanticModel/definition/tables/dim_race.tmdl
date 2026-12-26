@@ -1,0 +1,39 @@
+table dim_race
+	lineageTag: f9fe289c-dbe3-5192-86f5-d21a8e51779c
+
+	column dim_race_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f12b49e6-a82f-57bc-ae87-18fbbe547f39
+		summarizeBy: none
+		sourceColumn: dim_race_id
+
+		annotation SummarizationSetBy = User
+
+	column derived_race
+		dataType: string
+		lineageTag: b22f89f2-debf-564c-a0bf-45247ec717e3
+		summarizeBy: none
+		sourceColumn: derived_race
+
+		annotation SummarizationSetBy = User
+
+	column 'Race' = SWITCH(dim_race[derived_race], "White", "Blanc", "Black or African American", "Noir / Afro-américain", "Asian", "Asiatique", "Joint", "Couple mixte", "Race Not Available", "Non renseigné", "American Indian or Alaska Native", "Amérindien", "2 or more minority races", "Plusieurs minorités", "Native Hawaiian or Other Pacific Islander", "Îles du Pacifique", "Free Form Text Only", "Texte libre", dim_race[derived_race])
+		dataType: string
+		lineageTag: d32331e6-ebe4-54c4-adec-8c566628e844
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition dim_race = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierData & "dim_race.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"dim_race_id", Int64.Type}, {"derived_race", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

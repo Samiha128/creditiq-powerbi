@@ -1,0 +1,4 @@
+expression DossierData = "C:\creditiq-powerbi\data\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 70e4598b-c7b1-5682-a797-16bf7083bab0
+
+	annotation PBI_ResultType = Text

@@ -1,0 +1,18 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DossierData", "fact_demandes", "dim_race", "dim_sexe", "dim_ethnicite", "dim_age", "dim_objet"]
+
+ref table fact_demandes
+ref table dim_race
+ref table dim_sexe
+ref table dim_ethnicite
+ref table dim_age
+ref table dim_objet

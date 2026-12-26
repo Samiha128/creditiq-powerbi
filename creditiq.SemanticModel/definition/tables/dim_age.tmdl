@@ -1,0 +1,49 @@
+table dim_age
+	lineageTag: e7bc2a34-4045-561d-81c4-b82dbf0c989e
+
+	column dim_age_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a063a59-1210-55d1-826e-3c8ec026475a
+		summarizeBy: none
+		sourceColumn: dim_age_id
+
+		annotation SummarizationSetBy = User
+
+	column applicant_age
+		dataType: string
+		lineageTag: 7677de08-4d5c-5e9b-9bda-6211c745bb1a
+		summarizeBy: none
+		sourceColumn: applicant_age
+
+		annotation SummarizationSetBy = User
+
+	column 'Ordre age' = SWITCH(dim_age[applicant_age], "<25", 1, "25-34", 2, "35-44", 3, "45-54", 4, "55-64", 5, "65-74", 6, ">74", 7, 8)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 540f7b40-99ff-5da9-9e33-05f9b60a3846
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Age' = IF(dim_age[applicant_age] = "8888", "Non renseigné", dim_age[applicant_age])
+		dataType: string
+		sortByColumn: 'Ordre age'
+		lineageTag: 55a3984a-0d2f-5421-8386-3a6b28a12603
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition dim_age = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierData & "dim_age.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"dim_age_id", Int64.Type}, {"applicant_age", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

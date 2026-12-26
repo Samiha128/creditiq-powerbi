@@ -1,0 +1,19 @@
+relationship 514785d6-4aae-5db8-856d-e849a829790e
+	fromColumn: fact_demandes.dim_race_id
+	toColumn: dim_race.dim_race_id
+
+relationship 186f08ad-54e0-5edb-847b-3b83e9b0e11b
+	fromColumn: fact_demandes.dim_sexe_id
+	toColumn: dim_sexe.dim_sexe_id
+
+relationship e0656729-0d46-52e6-b3d0-b2c107076e79
+	fromColumn: fact_demandes.dim_ethnicite_id
+	toColumn: dim_ethnicite.dim_ethnicite_id
+
+relationship 00c2c2dd-be13-5fa2-9c65-a37569b9203b
+	fromColumn: fact_demandes.dim_age_id
+	toColumn: dim_age.dim_age_id
+
+relationship 187d3c70-f44d-5573-b531-96c1b2765663
+	fromColumn: fact_demandes.dim_objet_id
+	toColumn: dim_objet.dim_objet_id

@@ -1,0 +1,211 @@
+table fact_demandes
+	lineageTag: 55b0d5f8-7a04-5979-b502-b2a9bbb7d197
+
+	measure 'Demandes' = COUNTROWS(fact_demandes)
+		formatString: #,0
+		lineageTag: 93499edb-514f-5332-951c-e4a0a228b069
+
+	measure 'Approuvees' = SUM(fact_demandes[approuve])
+		formatString: #,0
+		lineageTag: bc0aea3c-f2e5-5a97-88a4-4d0d578d085c
+
+	measure 'Taux d''approbation' = DIVIDE([Approuvees], [Demandes])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: cbbc50d5-5ca3-509d-9e88-a61c9e348a80
+
+	measure 'Montant moyen' = AVERAGE(fact_demandes[loan_amount])
+		formatString: #,0\ $
+		lineageTag: 02a58e8f-fc94-5ace-8d2d-d89ed331b647
+
+	measure 'Revenu median (k$)' = MEDIAN(fact_demandes[income])
+		formatString: #,0
+		lineageTag: 29c84494-434e-5cc4-adb2-8f62e2f23a8f
+
+	measure 'Taux global' = CALCULATE([Taux d'approbation], REMOVEFILTERS(dim_race), REMOVEFILTERS(dim_sexe), REMOVEFILTERS(dim_ethnicite), REMOVEFILTERS(dim_age))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 392e727d-69c7-55f6-b5bb-e85372e8e37c
+
+	measure 'Ecart au taux global' = [Taux d'approbation] - [Taux global]
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: b3ba899b-ffd4-5645-875f-5981bea93d95
+
+	measure 'Refusees' = [Demandes] - [Approuvees]
+		formatString: #,0
+		lineageTag: 90c36de6-bce1-512a-b0e8-55af96856224
+
+	measure 'Ecart en points' = IF([Demandes] >= 300, 100 * [Ecart au taux global])
+		formatString: +0.0;-0.0;0.0
+		lineageTag: a9031c39-1a3d-587d-9a9d-744c2706f02c
+
+	measure 'Couleur ecart' = IF([Ecart au taux global] < 0, "#E34948", "#2A78D6")
+		formatString: @
+		lineageTag: 122a5ca8-7be1-5bc2-8121-200bd82563d4
+
+	column activity_year
+		dataType: int64
+		formatString: 0
+		lineageTag: ea605ed5-a6d8-5b54-af51-37fa39be028e
+		summarizeBy: none
+		sourceColumn: activity_year
+
+		annotation SummarizationSetBy = User
+
+	column action_taken
+		dataType: int64
+		formatString: 0
+		lineageTag: a27958dc-d5f6-5c61-95ed-dbc59b1cad70
+		summarizeBy: none
+		sourceColumn: action_taken
+
+		annotation SummarizationSetBy = User
+
+	column loan_amount
+		dataType: double
+		lineageTag: a289afd5-9337-5316-b59a-29ef4aa08b9f
+		summarizeBy: none
+		sourceColumn: loan_amount
+
+		annotation SummarizationSetBy = User
+
+	column loan_to_value_ratio
+		dataType: double
+		lineageTag: bb9e5140-c78b-5dbe-b42c-3ec9435c0ff0
+		summarizeBy: none
+		sourceColumn: loan_to_value_ratio
+
+		annotation SummarizationSetBy = User
+
+	column income
+		dataType: double
+		lineageTag: 7e09fbf6-88eb-5f02-86e9-4c835bd74214
+		summarizeBy: none
+		sourceColumn: income
+
+		annotation SummarizationSetBy = User
+
+	column debt_to_income_ratio
+		dataType: string
+		lineageTag: 3e9b8905-a336-5593-9ae8-53a3fc4afa81
+		summarizeBy: none
+		sourceColumn: debt_to_income_ratio
+
+		annotation SummarizationSetBy = User
+
+	column approuve
+		dataType: int64
+		formatString: 0
+		lineageTag: 012414e2-66e8-5df4-b791-058a018ee603
+		summarizeBy: none
+		sourceColumn: approuve
+
+		annotation SummarizationSetBy = User
+
+	column dim_race_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 76912967-372b-5c0b-b08a-53c3279991d4
+		summarizeBy: none
+		sourceColumn: dim_race_id
+
+		annotation SummarizationSetBy = User
+
+	column dim_sexe_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e493a514-312a-53f0-9805-2efcbc7f73dd
+		summarizeBy: none
+		sourceColumn: dim_sexe_id
+
+		annotation SummarizationSetBy = User
+
+	column dim_ethnicite_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 69489251-4387-5461-8912-ee21857393db
+		summarizeBy: none
+		sourceColumn: dim_ethnicite_id
+
+		annotation SummarizationSetBy = User
+
+	column dim_age_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ab75ac11-4e26-59a3-ad0d-17d3f8116514
+		summarizeBy: none
+		sourceColumn: dim_age_id
+
+		annotation SummarizationSetBy = User
+
+	column dim_objet_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7f7683ad-6607-5b71-a04c-0b61244f6d47
+		summarizeBy: none
+		sourceColumn: dim_objet_id
+
+		annotation SummarizationSetBy = User
+
+	column 'Ordre endettement' = SWITCH(TRUE(), fact_demandes[debt_to_income_ratio] = "<20%", 1, fact_demandes[debt_to_income_ratio] = "20%-<30%", 2, fact_demandes[debt_to_income_ratio] = "30%-<36%", 3, fact_demandes[debt_to_income_ratio] IN {"36", "37", "38", "39", "40", "41", "42", "43"}, 4, fact_demandes[debt_to_income_ratio] IN {"44", "45", "46", "47", "48", "49"}, 5, fact_demandes[debt_to_income_ratio] = "50%-60%", 6, fact_demandes[debt_to_income_ratio] = ">60%", 7, 8)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 47237dfc-43d3-53bb-b77b-c89b8e6e6eb3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Taux endettement' = SWITCH(TRUE(), fact_demandes[debt_to_income_ratio] = "<20%", "< 20 %", fact_demandes[debt_to_income_ratio] = "20%-<30%", "20-30 %", fact_demandes[debt_to_income_ratio] = "30%-<36%", "30-36 %", fact_demandes[debt_to_income_ratio] IN {"36", "37", "38", "39", "40", "41", "42", "43"}, "36-43 %", fact_demandes[debt_to_income_ratio] IN {"44", "45", "46", "47", "48", "49"}, "44-49 %", fact_demandes[debt_to_income_ratio] = "50%-60%", "50-60 %", fact_demandes[debt_to_income_ratio] = ">60%", "> 60 %", "Non renseigné")
+		dataType: string
+		sortByColumn: 'Ordre endettement'
+		lineageTag: cff645a8-3ad1-5548-8f50-39075f6ffd71
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Ordre revenu' = SWITCH(TRUE(), ISBLANK(fact_demandes[income]) || fact_demandes[income] <= 0, 5, fact_demandes[income] <= 50, 1, fact_demandes[income] <= 100, 2, fact_demandes[income] <= 150, 3, 4)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 58cef33f-efc6-50e6-a664-f02038c1c08e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Revenu annuel' = SWITCH(TRUE(), ISBLANK(fact_demandes[income]) || fact_demandes[income] <= 0, "Non renseigné", fact_demandes[income] <= 50, "≤ 50 k$", fact_demandes[income] <= 100, "50-100 k$", fact_demandes[income] <= 150, "100-150 k$", "> 150 k$")
+		dataType: string
+		sortByColumn: 'Ordre revenu'
+		lineageTag: fc81eac6-7cf2-5b39-9ee9-85eb81f224ed
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Decision' = IF(fact_demandes[approuve] = 1, "Approuvée", "Refusée")
+		dataType: string
+		lineageTag: adb22c1f-8713-58d8-ab04-d8fe2d07df59
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column 'Ratio pret sur valeur' = IF(fact_demandes[loan_to_value_ratio] <= 150, fact_demandes[loan_to_value_ratio])
+		dataType: double
+		lineageTag: 4b274c7d-7f43-586a-a414-b702c32cb58c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition fact_demandes = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierData & "fact_demandes.csv"), [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"activity_year", Int64.Type}, {"action_taken", Int64.Type}, {"loan_amount", type number}, {"loan_to_value_ratio", type number}, {"income", type number}, {"debt_to_income_ratio", type text}, {"approuve", Int64.Type}, {"dim_race_id", Int64.Type}, {"dim_sexe_id", Int64.Type}, {"dim_ethnicite_id", Int64.Type}, {"dim_age_id", Int64.Type}, {"dim_objet_id", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

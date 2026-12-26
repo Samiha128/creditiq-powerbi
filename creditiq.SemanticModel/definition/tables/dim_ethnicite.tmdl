@@ -1,0 +1,39 @@
+table dim_ethnicite
+	lineageTag: f1b84bd3-9d6e-5bf3-9c75-c8f5db5856ea
+
+	column dim_ethnicite_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 664f319a-0e83-5f12-bad9-67f81562f3da
+		summarizeBy: none
+		sourceColumn: dim_ethnicite_id
+
+		annotation SummarizationSetBy = User
+
+	column derived_ethnicity
+		dataType: string
+		lineageTag: eafeea1e-85ec-5e47-b923-3368108533ce
+		summarizeBy: none
+		sourceColumn: derived_ethnicity
+
+		annotation SummarizationSetBy = User
+
+	column 'Ethnicite' = SWITCH(dim_ethnicite[derived_ethnicity], "Hispanic or Latino", "Hispanique", "Not Hispanic or Latino", "Non hispanique", "Joint", "Couple mixte", "Ethnicity Not Available", "Non renseigné", "Free Form Text Only", "Texte libre", dim_ethnicite[derived_ethnicity])
+		dataType: string
+		lineageTag: d00a18a7-ab73-5387-bc2d-1a8764b9807c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition dim_ethnicite = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierData & "dim_ethnicite.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"dim_ethnicite_id", Int64.Type}, {"derived_ethnicity", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

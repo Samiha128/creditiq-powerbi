@@ -11,3 +11,10 @@ Revenu median (k$) = MEDIAN(fact_demandes[income])
 Taux global = CALCULATE([Taux d'approbation], REMOVEFILTERS(dim_race), REMOVEFILTERS(dim_sexe), REMOVEFILTERS(dim_ethnicite), REMOVEFILTERS(dim_age))
 
 Ecart au taux global = [Taux d'approbation] - [Taux global]
+
+
+Refusees = [Demandes] - [Approuvees]
+
+Ecart en points = IF([Demandes] >= 300, 100 * [Ecart au taux global])
+
+Couleur ecart = IF([Ecart au taux global] < 0, "#E34948", "#2A78D6")

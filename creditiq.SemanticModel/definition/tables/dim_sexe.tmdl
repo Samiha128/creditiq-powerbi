@@ -1,0 +1,39 @@
+table dim_sexe
+	lineageTag: 128100f1-f5ec-5050-8584-04551df34380
+
+	column dim_sexe_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cba356a7-3919-589a-9caf-201acef29d64
+		summarizeBy: none
+		sourceColumn: dim_sexe_id
+
+		annotation SummarizationSetBy = User
+
+	column derived_sex
+		dataType: string
+		lineageTag: b1ad69a6-32bd-5c92-b4dd-fa5a301ceaca
+		summarizeBy: none
+		sourceColumn: derived_sex
+
+		annotation SummarizationSetBy = User
+
+	column 'Sexe' = SWITCH(dim_sexe[derived_sex], "Female", "Femme", "Male", "Homme", "Joint", "Couple", "Sex Not Available", "Non renseigné", dim_sexe[derived_sex])
+		dataType: string
+		lineageTag: 5843e9c7-f916-5774-80fa-6e88d68c62ce
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition dim_sexe = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierData & "dim_sexe.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"dim_sexe_id", Int64.Type}, {"derived_sex", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
