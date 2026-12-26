@@ -76,4 +76,4 @@ Il faut Python et [Power BI Desktop](https://aka.ms/pbidesktopstore) (Windows).
 - Les groupes de moins de 300 demandes sont masqués dans la page des écarts.
 - Une seule année et un seul État : le tableau de bord ne montre pas d'évolution dans le temps.
 
-Projet lié : [CreditIQ](https://github.com/Samiha128/CreditIQ), pré-sélection de prêts explicable sur les mêmes données.
+Projet lié : [CreditIQ](https://github.com/Samiha128/CreditIQ), pré-sélection de prêts explicable, entraînée sur les données HMDA de Géorgie.
